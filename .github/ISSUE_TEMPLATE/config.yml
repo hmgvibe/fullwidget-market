@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 用 pull request 投稿 / Submit with a pull request
+    url: https://github.com/hmgvibe/fullwidget-market/blob/main/CONTRIBUTING.md
+    about: 會用 git 的話，也可以直接開 pull request / If you use git, you can open a pull request directly

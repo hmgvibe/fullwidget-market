@@ -1,0 +1,44 @@
+name: 投稿 / Submit
+description: 不用 git 也能投稿組件、主題或桌面方案 / Submit a widget, theme or desk without git
+title: "[投稿 / Submit] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        把做好的組件、主題或桌面方案打包成 `.zip` 拖進下面的格子，送出後會自動檢查；通過了會自動開一個 pull request，維護者看過就合併。有問題的話，機器人會在這個 issue 下面說明怎麼改，改好後編輯這個 issue 就會再檢查一次。
+        規則見 [CONTRIBUTING.md](https://github.com/hmgvibe/fullwidget-market/blob/main/CONTRIBUTING.md)。
+
+        Zip up your widget, theme or desk and drag it into the box below. It is checked automatically; if it passes, a pull request is opened for you and a maintainer reviews it. If not, a comment here says what to fix, and editing this issue runs the check again.
+        The rules are in [CONTRIBUTING.md](https://github.com/hmgvibe/fullwidget-market/blob/main/CONTRIBUTING.md).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類 / Kind
+      options:
+        - 組件 / Widget
+        - 主題 / Theme
+        - 桌面方案 / Desk
+    validations:
+      required: true
+  - type: textarea
+    id: zip
+    attributes:
+      label: 壓縮檔 / Zip file
+      description: |
+        把 .zip 拖進來（不要貼別處的連結），等它變成一條連結。zip 最外層要有 `widget.json`、`theme.json` 或 `desk.json`；id 要以你的 GitHub 帳號開頭，例如 `octocat.clock`。桌面方案的 .fwdesk 先把副檔名改成 .zip。
+        Drag the .zip in (no links from elsewhere) and wait for it to turn into a link. `widget.json`, `theme.json` or `desk.json` must be at the top of the zip, and the id must start with your GitHub name, e.g. `octocat.clock`. Rename a desk's .fwdesk to .zip.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 簡介 / Description
+      description: 它做甚麼？需要的權限為甚麼需要？ / What does it do, and why does it need its permissions?
+  - type: checkboxes
+    id: license
+    attributes:
+      label: 授權 / License
+      options:
+        - label: 我有權發佈裏面的所有內容（程式碼、圖片、字體、聲音），也同意照市場的規則分享 / I may publish everything in it (code, pictures, fonts, sounds) and agree to share it under the market's rules
+          required: true

@@ -17,7 +17,17 @@
 - **size.grow**：寫 `1`，用戶把組件拉大時內容會跟着變大。
 - **permissions**：只要真的用到的。
 
-## 3. 開 pull request
+## 3. 投稿
+
+**不用 git（最簡單）：用投稿表單。**
+
+1. 把組件資料夾（或主題、桌面方案）打包成 `.zip`：`widget.json`（主題是 `theme.json`，桌面方案是 `desk.json`）要在 zip 的最外層，或者整個放在唯一一個資料夾裏。桌面方案匯出的 .fwdesk 把副檔名改成 .zip 就行，記得先照下面「投稿桌面方案」在 `desk.json` 加上 `id` 和 `version`。
+2. 到 [Issues → New issue → 投稿 / Submit](../../issues/new?template=submit.yml)，選種類，把 zip 拖進「壓縮檔」那一格，勾選授權，送出。
+3. 機器人會用下面的規則檢查。通過了，它會自動開一個 pull request，維護者看過就合併；沒通過，它會在 issue 下面說明哪裏要改，你改好後編輯這個 issue、重新上傳 zip，就會再檢查一次。
+
+表單的限制：id 要以你的 GitHub 帳號開頭（例如 `octocat.clock`）；新的組件、主題、桌面方案都可以投，更新自己的也行（`version` 要提高）；要改別人的，請先在 issue 裏和作者商量，由維護者處理。`plugins/` 不接受投稿。
+
+**用 git：開 pull request。**
 
 1. Fork 這個儲存庫。
 2. 把組件資料夾放到 `widgets/你的GitHub帳號.組件名/`（資料夾名稱要和 id 一樣）。
@@ -82,7 +92,9 @@
    - Use a **version** like `1.0.0` and raise it with every update.
    - Add an SVG **icon**, a **preview** picture, a **category**, and `"grow": 1` in **size**.
    - Ask only for the **permissions** you use.
-3. **Open a pull request.** Fork, put the widget in `widgets/<your-github-name>.<widget>/` (the folder named after the id), and open a pull request with the template filled in.
+3. **Submit it.**
+   - **No git needed: use the submission form.** Zip it (`widget.json`, or `theme.json` / `desk.json`, at the top of the zip or inside the single folder that holds everything; rename a desk's .fwdesk to .zip, after adding `id` and `version` to its `desk.json` as described below), then go to [Issues → New issue → Submit](../../issues/new?template=submit.yml), pick the kind, drag the zip into the Zip file box, tick the licence box and send. A bot checks it with the rules below: if it passes, it opens a pull request for you and a maintainer reviews it; if not, it comments on the issue with what to fix, and editing the issue (upload the zip again) runs the check again. The id must start with your GitHub name (e.g. `octocat.clock`); you can update your own items (raise `version`), but not someone else's: talk to the author in an issue and a maintainer will handle it. `plugins/` takes no submissions.
+   - **With git: open a pull request.** Fork, put the widget in `widgets/<your-github-name>.<widget>/` (the folder named after the id), and open a pull request with the template filled in.
 
 The automatic check lists its findings on the pull request: fix every ❌; ⚠ notes are for the reviewer.
 

@@ -15,7 +15,7 @@
 
 ## 投稿組件
 
-見 [CONTRIBUTING.md](CONTRIBUTING.md)。簡單來說：fork 這個儲存庫，把組件資料夾放進 `widgets/你的GitHub帳號.組件名/`，開一個 pull request。自動檢查通過、維護者看過之後合併，幾分鐘內就會出現在市場上。
+見 [CONTRIBUTING.md](CONTRIBUTING.md)。簡單來說：不用 git 的話，到 Issues 開「投稿」表單，把做好的 `.zip` 拖進去，機器人檢查後會自動開 pull request；會用 git 的話，fork 這個儲存庫，把組件資料夾放進 `widgets/你的GitHub帳號.組件名/`，開一個 pull request。自動檢查通過、維護者看過之後合併，幾分鐘內就會出現在市場上。
 
 ## 這個儲存庫裏有什麼
 
@@ -26,7 +26,7 @@
 | `scripts/check.mjs` | 檢查組件：說明檔、權限、檔案類型和大小、版本號 |
 | `scripts/build.mjs` | 把每個組件打包成 `.fwz`，產生 `index.json` 和網站 |
 | `site/` | 市場網站 |
-| `.github/workflows/` | pull request 時自動檢查；合併到 main 後發佈到 GitHub Pages |
+| `.github/workflows/` | pull request 時自動檢查；投稿表單（issue）自動檢查並開 pull request；合併到 main 後發佈到 GitHub Pages |
 
 在自己電腦上試：裝好 Node.js 20 以上，執行 `node scripts/check.mjs` 和 `node scripts/build.mjs`，網站會在 `_site/`。
 
@@ -46,7 +46,7 @@ Widgets, desks and themes for FullWidget (desktop widgets for Windows), made by 
 
 **Installing:** in FullWidget, Control Center → FullWidget Market (in 1.x: Add widgets → Online), then Install. You see what the widget may do before anything is installed, and updates show up in the same place. Or download the `.fwz` file from the website and double-click it. Needs FullWidget 1.1.0 or later.
 
-**Submitting:** see [CONTRIBUTING.md](CONTRIBUTING.md). Fork, put your widget in `widgets/<your-github-name>.<widget>/`, and open a pull request. Once the automatic check passes and a maintainer has looked at it, it's merged and appears in the market within minutes.
+**Submitting:** see [CONTRIBUTING.md](CONTRIBUTING.md). Without git: open the Submit form under Issues and drag your `.zip` in; a bot checks it and opens the pull request for you. With git: fork, put your widget in `widgets/<your-github-name>.<widget>/`, and open a pull request. Once the automatic check passes and a maintainer has looked at it, it's merged and appears in the market within minutes.
 
 **Official plugins:** `plugins/` holds FullWidget's own plugins (`fullwidget.*`, no submissions). FullWidget 1.4.0 and later installs them from this market's `index.json` (`plugins`), checking each zip's `sha256`; market widgets may use them with `plugin:fullwidget.<name>`.
 

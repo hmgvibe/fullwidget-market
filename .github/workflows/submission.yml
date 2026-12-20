@@ -1,0 +1,130 @@
+# A submission made with the issue form (.github/ISSUE_TEMPLATE/submit.yml): unpack the zip, check it with
+# the market's own rules, and open or update a pull request from submission/<issue number>. If the check
+# fails, one comment on the issue says what to fix and is updated on every edit.
+# The zip and the issue text are untrusted: scripts/submission.mjs only reads them as files, nothing from
+# the zip is run or installed, and issue text only reaches the shell through environment variables.
+# (Pull requests opened with the built-in token don't start other workflows, so the checks run here too.)
+name: 處理投稿 / Handle submissions
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+jobs:
+  submit:
+    if: ${{ github.event.issue.state == 'open' && (contains(github.event.issue.labels.*.name, 'submission') || contains(github.event.issue.body, '### 壓縮檔 / Zip file')) }}
+    runs-on: ubuntu-latest
+    # the token is given only to the steps that talk to GitHub: the check and the build, which read
+    # the submitted files (and draw a submitted theme in a headless browser), run without it
+    env:
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      # the market as it is on main: the submission is never checked out, only downloaded as a file
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # FullWidget's source: desks are checked against its built-in widgets, themes drawn with them
+      - uses: actions/checkout@v4
+        with:
+          repository: hmgvibe/FullWidget
+          ref: ${{ vars.FULLWIDGET_REF || 'main' }}
+          path: .fullwidget
+          persist-credentials: false
+      - name: 準備 / Prepare
+        id: prep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/submission"
+          gh label create submission --color 0e8a16 --description "Submitted with the issue form" 2>/dev/null || true
+          gh issue edit "$NUMBER" --add-label submission || true
+          merged=$(gh pr list --head "submission/$NUMBER" --state merged --json number --jq 'length')
+          echo "merged=$merged" >> "$GITHUB_OUTPUT"
+      - name: 已經合併 / Already merged
+        if: ${{ steps.prep.outputs.merged != '0' }}
+        run: |
+          printf '%s\n' '<!-- fullwidget-submission -->' \
+            '已經合併了。要更新請另開一個投稿 issue（把 version 提高）。' \
+            'This one is already merged. To update it, open a new submission issue with a higher version.' > "$RUNNER_TEMP/submission/comment.md"
+      - name: 檢查投稿 / Check the submission
+        id: sub
+        if: ${{ steps.prep.outputs.merged == '0' }}
+        run: node scripts/submission.mjs --out "$RUNNER_TEMP/submission" --fullwidget .fullwidget
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO_OWNER: ${{ github.repository_owner }}
+      - name: 提交到分支 / Commit to the branch
+        id: commit
+        if: ${{ steps.sub.outputs.ok == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "submission/$NUMBER"
+          git add -A -- widgets themes desks
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q --author "$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>" -m "$TITLE (#$NUMBER)"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        env:
+          TITLE: ${{ steps.sub.outputs.title }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          AUTHOR_ID: ${{ github.event.issue.user.id }}
+      # the same two steps check.yml runs on a pull request
+      - name: 再檢查一次並試著打包 / Check again and build
+        id: gate
+        if: ${{ steps.commit.outputs.changed == 'true' }}
+        run: |
+          set +e
+          { node scripts/check.mjs --against "origin/$DEFAULT_BRANCH" --fullwidget .fullwidget && node scripts/build.mjs --fullwidget .fullwidget; } > "$RUNNER_TEMP/gate.txt" 2>&1
+          rc=$?
+          echo "ok=$([ "$rc" -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: 開 pull request / Open the pull request
+        id: pr
+        if: ${{ steps.gate.outputs.ok == 'true' }}
+        run: |
+          gh auth setup-git
+          git push --force origin "submission/$NUMBER"
+          url=$(gh pr list --head "submission/$NUMBER" --state open --json url --jq '.[0].url // ""')
+          if [ -z "$url" ]; then
+            url=$(gh pr create --base "$DEFAULT_BRANCH" --head "submission/$NUMBER" --title "$TITLE" --body-file "$RUNNER_TEMP/submission/pr-body.md")
+          else
+            gh pr edit "$url" --title "$TITLE" --body-file "$RUNNER_TEMP/submission/pr-body.md"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.sub.outputs.title }}
+      - name: 留言 / Comment on the issue
+        if: ${{ always() }}
+        run: |
+          out="$RUNNER_TEMP/submission/comment.md"
+          if [ ! -f "$out" ]; then
+            printf '%s\n' '<!-- fullwidget-submission -->' '處理投稿時出了意外，維護者會來看。' 'Something went wrong handling this submission; a maintainer will look.' > "$out"
+          elif [ -n "$PR_URL" ]; then
+            printf '\n%s\n%s\n' "Pull request: $PR_URL" '維護者看過就會合併；之後要改，編輯這個 issue 就會更新它。 / A maintainer will review and merge it; to change it, edit this issue and it is updated.' >> "$out"
+          elif [ "$COMMITTED" = "true" ] && [ "$GATE" = "false" ]; then
+            { printf '\n%s\n\n```\n' '❌ 打包或再次檢查沒通過 / The build or second check failed:'; head -c 6000 "$RUNNER_TEMP/gate.txt" | sed 's/@/@\xe2\x80\x8b/g; s/```/`\xe2\x80\x8b``/g'; printf '\n```\n'; } >> "$out"
+          elif [ "$COMMITTED" = "false" ]; then
+            printf '\n%s\n' '這份內容和市場上現有的一模一樣，沒有東西要合併。 / This is identical to what is already on the market; there is nothing to merge.' >> "$out"
+          fi
+          id=$(gh api "repos/$GH_REPO/issues/$NUMBER/comments" --paginate --jq '[.[] | select(.user.type == "Bot" and (.body | startswith("<!-- fullwidget-submission -->")))][0].id // empty')
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@"$out" > /dev/null
+          else gh issue comment "$NUMBER" --body-file "$out"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+          COMMITTED: ${{ steps.commit.outputs.changed }}
+          GATE: ${{ steps.gate.outputs.ok }}
