@@ -1,0 +1,103 @@
+{
+  "id": "hmgvibe.submission-test",
+  "name": {
+    "zh-TW": "投稿測試",
+    "zh-CN": "投稿测试",
+    "en": "Submission test"
+  },
+  "description": {
+    "zh-TW": "測試投稿表單用，不會合併。",
+    "zh-CN": "測試投稿表單用，不會合併。",
+    "en": "A test of the submission form; not to be merged."
+  },
+  "version": "1.0.0",
+  "author": "hmgvibe",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "preview": "preview/{theme}.{lang}.webp",
+  "size": {
+    "width": 220,
+    "height": 240,
+    "minWidth": 160,
+    "minHeight": 180,
+    "maxWidth": 500,
+    "maxHeight": 540,
+    "grow": 1
+  },
+  "permissions": [],
+  "settings": [
+    {
+      "key": "pattern",
+      "type": "select",
+      "label": {
+        "zh-TW": "節奏",
+        "zh-CN": "节奏",
+        "en": "Rhythm"
+      },
+      "default": "calm",
+      "options": [
+        {
+          "value": "calm",
+          "label": {
+            "zh-TW": "平靜呼吸（吸 4 · 呼 6）",
+            "zh-CN": "平静呼吸（吸 4 · 呼 6）",
+            "en": "Calm (in 4 · out 6)"
+          }
+        },
+        {
+          "value": "box",
+          "label": {
+            "zh-TW": "方形呼吸（4 · 4 · 4 · 4）",
+            "zh-CN": "方形呼吸（4 · 4 · 4 · 4）",
+            "en": "Box (4 · 4 · 4 · 4)"
+          }
+        },
+        {
+          "value": "478",
+          "label": {
+            "zh-TW": "4-7-8 呼吸（吸 4 · 屏 7 · 呼 8）",
+            "zh-CN": "4-7-8 呼吸（吸 4 · 屏 7 · 呼 8）",
+            "en": "4-7-8 (in 4 · hold 7 · out 8)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "minutes",
+      "type": "select",
+      "label": {
+        "zh-TW": "每次",
+        "zh-CN": "每次",
+        "en": "Each time"
+      },
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": {
+            "zh-TW": "1 分鐘",
+            "zh-CN": "1 分钟",
+            "en": "1 minute"
+          }
+        },
+        {
+          "value": "2",
+          "label": {
+            "zh-TW": "2 分鐘",
+            "zh-CN": "2 分钟",
+            "en": "2 minutes"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "zh-TW": "5 分鐘",
+            "zh-CN": "5 分钟",
+            "en": "5 minutes"
+          }
+        }
+      ]
+    }
+  ]
+}
