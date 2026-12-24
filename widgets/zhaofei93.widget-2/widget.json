@@ -1,0 +1,23 @@
+{
+  // 组件的说明文件。可以写注释（像这两行）。
+  // 完整说明：控制中心 → 设置 → 开发文档
+  "id": "zhaofei93.widget-2",
+  "name": "放假倒计时",
+  "description": "距离目标放假日还有多少个工作日",
+  "version": "1.0.0",
+  "author": "zhaofei93",
+  "category": "time",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "size": { "width": 260, "height": 150, "minWidth": 180, "minHeight": 110, "grow": 1 },
+
+  // 不需要访问系统信息或网络
+  "permissions": [],
+
+  // 控制中心“内容”页会照这里自动生成表单
+  "settings": [
+    { "key": "label", "type": "text", "label": "名称", "default": "放假", "private": true },
+    { "key": "targetDate", "type": "date", "label": "目标日期", "default": "", "private": true },
+    { "key": "showTotal", "type": "toggle", "label": "显示总天数", "default": true }
+  ]
+}

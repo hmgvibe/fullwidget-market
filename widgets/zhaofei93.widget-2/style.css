@@ -1,0 +1,49 @@
+/* <body> 就是卡片。用 --w-* 变量和 w-* 样式，组件就会跟着主题和用户的外观设置变化。 */
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.head {
+  font-family: var(--w-font-title);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--w-fg);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.prefix {
+  font-size: 0.857rem;
+  color: var(--w-fg-muted);
+  white-space: nowrap;
+}
+
+.days {
+  font-size: 2.7rem;
+  line-height: 1;
+  color: var(--w-fg);
+}
+
+.unit {
+  font-size: 0.857rem;
+  color: var(--w-fg-muted);
+  white-space: nowrap;
+}
+
+.meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
